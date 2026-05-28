@@ -1,19 +1,19 @@
-import { useEffect, useMemo, useState } from 'react';
-import { useAuth } from '../context/AuthContext.jsx';
-import { api } from '../services/socialApi.js';
+import { useEffect, useMemo, useState } from "react";
+import { useAuth } from "../context/AuthContext.jsx";
+import { api } from "../services/socialApi.js";
 
 export default function GroupsPage() {
   const { session } = useAuth();
 
   const [groups, setGroups] = useState([]);
   const [friends, setFriends] = useState([]);
-  const [nomGrupo, setNomGrupo] = useState('');
+  const [nomGrupo, setNomGrupo] = useState("");
   const [selectedUsers, setSelectedUsers] = useState([]);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   async function loadData() {
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
@@ -25,7 +25,7 @@ export default function GroupsPage() {
       setGroups(groupsResponse || []);
       setFriends(friendsResponse || []);
     } catch (err) {
-      setError(err.message || 'No se pudieron cargar los grupos.');
+      setError(err.message || "No se pudieron cargar los grupos.");
     } finally {
       setLoading(false);
     }
@@ -41,7 +41,7 @@ export default function GroupsPage() {
     setSelectedUsers((prev) =>
       prev.includes(userId)
         ? prev.filter((id) => id !== userId)
-        : [...prev, userId]
+        : [...prev, userId],
     );
   }
 
@@ -51,7 +51,7 @@ export default function GroupsPage() {
     if (!nomGrupo.trim()) return;
 
     const usuarios = Array.from(
-      new Set([session.consecUser, ...selectedUsers])
+      new Set([session.consecUser, ...selectedUsers]),
     );
 
     try {
@@ -61,12 +61,12 @@ export default function GroupsPage() {
         usuarios,
       });
 
-      setNomGrupo('');
+      setNomGrupo("");
       setSelectedUsers([]);
 
       await loadData();
     } catch (err) {
-      setError(err.message || 'No se pudo crear el grupo.');
+      setError(err.message || "No se pudo crear el grupo.");
     }
   }
 
@@ -106,7 +106,6 @@ export default function GroupsPage() {
                     checked={selectedSet.has(friend.consecUser)}
                     onChange={() => toggleUser(friend.consecUser)}
                   />
-
                   {friend.nombre} {friend.apellido}
                 </label>
               ))

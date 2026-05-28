@@ -92,11 +92,36 @@ export default function HomePage() {
 
   const bottomRef = useRef(null);
 
+  /*
+  CARGA PRINCIPAL DE DATOS
+
+  Esta función se ejecuta cuando entra el usuario a la pantalla principal.
+
+  Aquí el frontend consulta al backend para traer:
+
+  1. Todos los usuarios registrados.
+  2. Los amigos del usuario actual.
+  3. Los grupos a los que pertenece el usuario actual.
+
+  Se usa Promise.all para hacer las tres peticiones al mismo tiempo.
+*/
   async function loadMainData() {
     setError("");
     setLoadingMain(true);
 
     try {
+      /*
+      Peticiones al backend:
+
+      api.getUsers()
+      → GET /api/usuarios
+
+      api.getFriends(session.consecUser)
+      → GET /api/usuarios/amigos/{consecUser}
+
+      api.getGroups(session.consecUser)
+      → GET /api/grupos/usuario/{consecUser}
+    */
       const [usersResponse, friendsResponse, groupsResponse] =
         await Promise.all([
           api.getUsers(),
@@ -104,10 +129,21 @@ export default function HomePage() {
           api.getGroups(session.consecUser),
         ]);
 
+      /*
+      Guardamos las respuestas del backend en estados de React.
+
+      Estos estados alimentan la interfaz:
+      - users: lista de todos los usuarios.
+      - friends: lista de amigos.
+      - groups: lista de grupos.
+    */
       setUsers(usersResponse || []);
       setFriends(friendsResponse || []);
       setGroups(groupsResponse || []);
     } catch (err) {
+      /*
+      Si alguna petición falla, mostramos el error en pantalla.
+    */
       setError(err.message || "No se pudo cargar la información principal.");
     } finally {
       setLoadingMain(false);
@@ -175,11 +211,31 @@ export default function HomePage() {
     });
   }, [users, friendIds, session.consecUser]);
 
+  /*
+  ABRIR CHAT
+
+  Esta función se ejecuta cuando el usuario hace clic en un chat
+  de la barra lateral.
+
+  Si el chat es de una persona, consulta la conversación al backend.
+  Si el chat es de grupo, por ahora no consulta mensajes porque falta
+  un endpoint específico para mensajes grupales.
+*/
   async function openChat(chat) {
+    /*
+    Guardamos el chat seleccionado en el estado.
+    Esto hace que el panel derecho muestre la información del contacto/grupo.
+  */
     setSelectedChat(chat);
     setMessageText("");
     setError("");
 
+    /*
+    Si el chat es grupal, no consultamos mensajes todavía.
+
+    Actualmente el frontend puede listar grupos,
+    pero falta conectar el backend para mensajes por grupo.
+  */
     if (chat.type === "group") {
       setMessages([]);
       return;
@@ -188,11 +244,24 @@ export default function HomePage() {
     setLoadingChat(true);
 
     try {
+      /*
+      Petición al backend para traer la conversación entre dos usuarios.
+
+      Ejemplo:
+      usuario actual = 1
+      amigo seleccionado = 12
+
+      GET /api/contenidos/conversacion?user1=1&user2=12
+    */
       const conversation = await api.getConversation({
         user1: session.consecUser,
         user2: chat.id,
       });
 
+      /*
+      Guardamos los mensajes recibidos del backend.
+      Estos mensajes son los que se pintan en el panel derecho.
+    */
       setMessages(conversation || []);
     } catch (err) {
       setError(err.message || "No se pudo cargar la conversación.");
@@ -201,13 +270,30 @@ export default function HomePage() {
     }
   }
 
+  /*
+  ENVIAR MENSAJE
+
+  Esta función se ejecuta cuando el usuario escribe un mensaje
+  y presiona enviar.
+
+  El frontend arma un objeto con los campos que espera el backend
+  y lo envía mediante POST /api/mensajes.
+*/
   async function handleSendMessage(event) {
     event.preventDefault();
 
     const trimmed = messageText.trim();
 
+    /*
+    Si el mensaje está vacío o no hay chat seleccionado,
+    no hacemos nada.
+  */
     if (!trimmed || !selectedChat) return;
 
+    /*
+    Por ahora evitamos enviar mensajes a grupos,
+    porque falta el endpoint de chat grupal en el backend.
+  */
     if (selectedChat.type === "group") {
       setError(
         "El chat grupal todavía no está disponible porque falta el endpoint de mensajes por grupo en el backend.",
@@ -215,6 +301,27 @@ export default function HomePage() {
       return;
     }
 
+    /*
+    Payload que se envía al backend.
+
+    consecUser:
+    usuario que envía el mensaje.
+
+    usuConsecUser:
+    usuario que recibe el mensaje.
+
+    codGrupo:
+    null porque es un mensaje privado, no grupal.
+
+    idTipoContenido:
+    "1" porque en la base de datos el tipo 1 corresponde a Texto.
+
+    idTipoArchivo:
+    null porque no estamos enviando archivos.
+
+    localizaContenido:
+    texto del mensaje.
+  */
     const payload = {
       consecUser: session.consecUser,
       usuConsecUser: selectedChat.id,
@@ -225,49 +332,140 @@ export default function HomePage() {
     };
 
     try {
+      /*
+      Petición al backend:
+
+      POST /api/mensajes
+
+      Body:
+      {
+        consecUser: "...",
+        usuConsecUser: "...",
+        codGrupo: null,
+        idTipoContenido: "1",
+        idTipoArchivo: null,
+        localizaContenido: "mensaje"
+      }
+    */
       await api.sendMessage(payload);
+
+      /*
+      Limpiamos el input del mensaje.
+    */
       setMessageText("");
+
+      /*
+      Volvemos a consultar la conversación para mostrar el mensaje nuevo.
+    */
       await openChat(selectedChat);
     } catch (err) {
       setError(err.message || "No se pudo enviar el mensaje.");
     }
   }
+  /*
+  AGREGAR AMIGO
 
+  Esta función se ejecuta cuando el usuario selecciona una persona
+  en la pestaña "Amigos" y presiona "Añadir".
+
+  El frontend envía al backend:
+  - usuario actual
+  - usuario que se quiere agregar como amigo
+*/
   async function handleAddFriend(event) {
     event.preventDefault();
 
+    /*
+    Si no se seleccionó ningún usuario, no enviamos nada.
+  */
     if (!selectedUserToAdd) return;
 
     setError("");
 
     try {
+      /*
+      Petición al backend:
+
+      POST /api/amigos
+
+      Body:
+      {
+        consecUser: usuario actual,
+        consecUser2: usuario seleccionado
+      }
+
+      Ejemplo:
+      {
+        consecUser: "1",
+        consecUser2: "13"
+      }
+    */
       await api.addFriend({
         consecUser: session.consecUser,
         consecUser2: selectedUserToAdd,
       });
 
+      /*
+      Limpiamos el select.
+    */
       setSelectedUserToAdd("");
+
+      /*
+      Volvemos a cargar usuarios, amigos y grupos desde el backend.
+      Así el nuevo amigo aparece inmediatamente en la interfaz.
+    */
       await loadMainData();
+
+      /*
+      Cambiamos a la pestaña de chats para que el usuario pueda
+      abrir conversación con el nuevo amigo.
+    */
       setActiveTab("chats");
     } catch (err) {
       setError(err.message || "No se pudo agregar el amigo.");
     }
   }
 
+  /*
+  ELIMINAR AMIGO
+
+  Esta función intenta eliminar una amistad desde el frontend.
+
+  Importante:
+  Esto solo funciona si el backend tiene implementado el endpoint:
+
+  DELETE /api/amigos/{consecUser}/{consecUser2}
+*/
   async function handleRemoveFriend(friendId) {
     setError("");
 
     try {
+      /*
+      Petición al backend:
+
+      DELETE /api/amigos/{usuarioActual}/{amigo}
+
+      Ejemplo:
+      DELETE /api/amigos/1/13
+    */
       await api.removeFriend({
         consecUser: session.consecUser,
         consecUser2: friendId,
       });
 
+      /*
+      Si el chat abierto era con el amigo eliminado,
+      limpiamos el panel de chat.
+    */
       if (selectedChat?.type === "friend" && selectedChat.id === friendId) {
         setSelectedChat(null);
         setMessages([]);
       }
 
+      /*
+      Recargamos la información desde el backend
+      para actualizar la lista de amigos y chats.
+    */
       await loadMainData();
     } catch (err) {
       setError(

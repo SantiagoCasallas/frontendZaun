@@ -1,16 +1,15 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
-import { api } from '../services/socialApi.js';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link, useParams } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
+import { api } from "../services/socialApi.js";
 
 const DEFAULT_TIPO_CONTENIDO =
-  import.meta.env.VITE_DEFAULT_TIPO_CONTENIDO || '1';
+  import.meta.env.VITE_DEFAULT_TIPO_CONTENIDO || "1";
 
-const DEFAULT_TIPO_ARCHIVO =
-  import.meta.env.VITE_DEFAULT_TIPO_ARCHIVO || null;
+const DEFAULT_TIPO_ARCHIVO = import.meta.env.VITE_DEFAULT_TIPO_ARCHIVO || null;
 
 function getMessageText(message) {
-  return message?.contenidos?.[0]?.localizaContenido || '';
+  return message?.contenidos?.[0]?.localizaContenido || "";
 }
 
 function getSender(message) {
@@ -23,14 +22,14 @@ export default function ChatPage() {
 
   const [friend, setFriend] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [text, setText] = useState('');
-  const [error, setError] = useState('');
+  const [text, setText] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
 
   const bottomRef = useRef(null);
 
   async function loadConversation() {
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
@@ -44,12 +43,12 @@ export default function ChatPage() {
 
       setFriend(
         (friendsResponse || []).find((item) => item.consecUser === friendId) ||
-          null
+          null,
       );
 
       setMessages(conversationResponse || []);
     } catch (err) {
-      setError(err.message || 'No se pudo cargar la conversación.');
+      setError(err.message || "No se pudo cargar la conversación.");
     } finally {
       setLoading(false);
     }
@@ -60,7 +59,7 @@ export default function ChatPage() {
   }, [friendId, session.consecUser]);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
   const title = useMemo(() => {
@@ -86,12 +85,12 @@ export default function ChatPage() {
 
     try {
       await api.sendMessage(payload);
-      setText('');
+      setText("");
       await loadConversation();
     } catch (err) {
       setError(
         err.message ||
-          'No se pudo enviar el mensaje. Revisa los códigos de contenido.'
+          "No se pudo enviar el mensaje. Revisa los códigos de contenido.",
       );
     }
   }
@@ -122,7 +121,7 @@ export default function ChatPage() {
 
             return (
               <div
-                className={`message ${isMine ? 'mine' : 'theirs'}`}
+                className={`message ${isMine ? "mine" : "theirs"}`}
                 key={`${getSender(message)}-${message.consMensaje}`}
               >
                 <p>{getMessageText(message)}</p>
@@ -130,7 +129,7 @@ export default function ChatPage() {
                 <span>
                   {message.fechaRegMen
                     ? new Date(message.fechaRegMen).toLocaleDateString()
-                    : ''}
+                    : ""}
                 </span>
               </div>
             );

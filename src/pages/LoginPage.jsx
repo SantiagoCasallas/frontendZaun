@@ -1,16 +1,16 @@
-import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useState } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext.jsx";
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [form, setForm] = useState({ email: '', celular: '' });
-  const [error, setError] = useState('');
+  const [form, setForm] = useState({ email: "", celular: "" });
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const from = location.state?.from?.pathname || '/';
+  const from = location.state?.from?.pathname || "/";
 
   function updateField(event) {
     setForm((prev) => ({ ...prev, [event.target.name]: event.target.value }));
@@ -18,14 +18,14 @@ export default function LoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
       await login(form);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err.message || 'No se pudo iniciar sesión.');
+      setError(err.message || "No se pudo iniciar sesión.");
     } finally {
       setLoading(false);
     }
@@ -41,9 +41,7 @@ export default function LoginPage() {
           <p className="mb-1 text-xs font-black uppercase tracking-[0.08em] text-[#00a884]">
             Bienvenido
           </p>
-          <h1 className="text-3xl font-bold text-[#111b21]">
-            Iniciar sesión
-          </h1>
+          <h1 className="text-3xl font-bold text-[#111b21]">Iniciar sesión</h1>
           <p className="mt-2 text-sm text-[#667781]">
             Tu backend valida con email y celular.
           </p>
@@ -83,11 +81,11 @@ export default function LoginPage() {
           disabled={loading}
           className="rounded-xl bg-[#00a884] px-4 py-3 font-black text-white transition hover:bg-[#008f72] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading ? 'Entrando...' : 'Entrar'}
+          {loading ? "Entrando..." : "Entrar"}
         </button>
 
         <p className="text-center text-sm text-[#667781]">
-          ¿No tienes cuenta?{' '}
+          ¿No tienes cuenta?{" "}
           <Link className="font-bold text-[#00a884]" to="/registro">
             Crear cuenta
           </Link>

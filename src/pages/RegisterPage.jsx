@@ -1,15 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { api } from '../services/socialApi';
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { api } from "../services/socialApi";
 
 const initialForm = {
-  usuConsecUser: '',
-  codUbica: '',
-  nombre: '',
-  apellido: '',
-  username: '',
-  email: '',
-  celular: '',
+  usuConsecUser: "",
+  codUbica: "",
+  nombre: "",
+  apellido: "",
+  username: "",
+  email: "",
+  celular: "",
 };
 
 export default function RegisterPage() {
@@ -18,19 +18,19 @@ export default function RegisterPage() {
   const [countries, setCountries] = useState([]);
   const [regions, setRegions] = useState([]);
   const [cities, setCities] = useState([]);
-  const [selectedCountry, setSelectedCountry] = useState('');
-  const [selectedRegion, setSelectedRegion] = useState('');
-  const [error, setError] = useState('');
+  const [selectedCountry, setSelectedCountry] = useState("");
+  const [selectedRegion, setSelectedRegion] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [loadingLocations, setLoadingLocations] = useState(true);
 
   useEffect(() => {
     async function loadCountries() {
       try {
-        const response = await api.getUbicacionesByParent('0');
+        const response = await api.getUbicacionesByParent("0");
         setCountries(response || []);
       } catch (err) {
-        setError(err.message || 'No se pudieron cargar los países.');
+        setError(err.message || "No se pudieron cargar los países.");
       } finally {
         setLoadingLocations(false);
       }
@@ -43,20 +43,20 @@ export default function RegisterPage() {
     async function loadRegions() {
       if (!selectedCountry) {
         setRegions([]);
-        setSelectedRegion('');
+        setSelectedRegion("");
         setCities([]);
-        setForm((prev) => ({ ...prev, codUbica: '' }));
+        setForm((prev) => ({ ...prev, codUbica: "" }));
         return;
       }
 
       try {
         const response = await api.getUbicacionesByParent(selectedCountry);
         setRegions(response || []);
-        setSelectedRegion('');
+        setSelectedRegion("");
         setCities([]);
         setForm((prev) => ({ ...prev, codUbica: selectedCountry }));
       } catch (err) {
-        setError(err.message || 'No se pudieron cargar las regiones.');
+        setError(err.message || "No se pudieron cargar las regiones.");
       }
     }
 
@@ -75,7 +75,7 @@ export default function RegisterPage() {
         setCities(response || []);
         setForm((prev) => ({ ...prev, codUbica: selectedRegion }));
       } catch (err) {
-        setError(err.message || 'No se pudieron cargar las ciudades.');
+        setError(err.message || "No se pudieron cargar las ciudades.");
       }
     }
 
@@ -87,7 +87,7 @@ export default function RegisterPage() {
     const selected = all.find((item) => item.codUbica === form.codUbica);
     return selected
       ? `${selected.nomUbica} (${selected.codUbica})`
-      : form.codUbica || 'Sin seleccionar';
+      : form.codUbica || "Sin seleccionar";
   }, [countries, regions, cities, form.codUbica]);
 
   function updateField(event) {
@@ -104,7 +104,7 @@ export default function RegisterPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
 
     const payload = {
@@ -123,9 +123,9 @@ export default function RegisterPage() {
 
     try {
       await api.register(payload);
-      navigate('/login', { replace: true });
+      navigate("/login", { replace: true });
     } catch (err) {
-      setError(err.message || 'No se pudo crear el usuario.');
+      setError(err.message || "No se pudo crear el usuario.");
     } finally {
       setLoading(false);
     }
@@ -273,7 +273,7 @@ export default function RegisterPage() {
                 value={
                   cities.some((item) => item.codUbica === form.codUbica)
                     ? form.codUbica
-                    : ''
+                    : ""
                 }
                 onChange={handleCityChange}
                 disabled={!selectedRegion || cities.length === 0}
@@ -290,7 +290,7 @@ export default function RegisterPage() {
           </div>
 
           <p className="m-0 text-sm text-[#667781]">
-            Código que se enviará al backend:{' '}
+            Código que se enviará al backend:{" "}
             <strong className="text-[#111b21]">{selectedLocationLabel}</strong>
           </p>
         </div>
@@ -300,11 +300,11 @@ export default function RegisterPage() {
           disabled={loading || !form.codUbica}
           className="rounded-xl bg-[#00a884] px-4 py-3 font-black text-white transition hover:bg-[#008f72] disabled:cursor-not-allowed disabled:opacity-60"
         >
-          {loading ? 'Creando...' : 'Crear cuenta'}
+          {loading ? "Creando..." : "Crear cuenta"}
         </button>
 
         <p className="text-center text-sm text-[#667781]">
-          ¿Ya tienes cuenta?{' '}
+          ¿Ya tienes cuenta?{" "}
           <Link className="font-bold text-[#00a884]" to="/login">
             Inicia sesión
           </Link>
